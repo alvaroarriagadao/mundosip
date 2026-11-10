@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 import { createElement, type ReactElement } from 'react';
 import { z } from 'zod';
 
-import type { LineaPedido, SnapshotPedido } from '@/features/paneles/panel.types';
+import { fichaDePanel, type LineaPedido, type SnapshotPedido } from '@/features/paneles/panel.types';
 import { getPanelesPublicados } from '@/features/paneles/paneles.db';
 import { cotizarPanelesSchema, formatearFolioPedido } from '@/features/paneles/pedido.schema';
 import PedidoPanelesPDF from '@/features/paneles/pdf/PedidoPanelesPDF';
@@ -50,17 +50,26 @@ export async function POST(request: Request) {
     const catalogo = await getPanelesPublicados();
     const porSlug = new Map(catalogo.map((p) => [p.slug, p]));
 
-    const lineas: LineaPedido[] = [];
-    for (const item of items) {
-      const panel = porSlug.get(item.slug);
-      if (!panel) {
-        return NextResponse.json(
-          { ok: false, error: 'Uno de los paneles ya no está disponible. Recarga la página.' },
-          { status: 409 },
-        );
-      }
-      lineas.push({ slug: panel.slug, nombre: panel.nombre, precioClp: panel.precioClp, cantidad: item.cantidad });
+    if (items.some((item) => !porSlug.has(item.slug))) {
+      return NextResponse.json(
+        { ok: false, error: 'Uno de los paneles ya no está disponible. Recarga la página.' },
+        { status: 409 },
+      );
     }
+
+    // En el MISMO orden que la tienda (el que fija el equipo en el admin),
+    // no en el orden en que el cliente fue agregando al carrito
+    const cantidadPorSlug = new Map<string, number>();
+    for (const item of items) cantidadPorSlug.set(item.slug, (cantidadPorSlug.get(item.slug) ?? 0) + item.cantidad);
+    const lineas: LineaPedido[] = catalogo
+      .filter((panel) => cantidadPorSlug.has(panel.slug))
+      .map((panel) => ({
+        slug: panel.slug,
+        nombre: panel.nombre,
+        precioClp: panel.precioClp,
+        cantidad: cantidadPorSlug.get(panel.slug)!,
+        ficha: fichaDePanel(panel),
+      }));
 
     const totalClp = lineas.reduce((suma, l) => suma + l.precioClp * l.cantidad, 0);
 

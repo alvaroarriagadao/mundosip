@@ -245,6 +245,7 @@ export default function CotizacionPDF({ cotizacion }: { cotizacion: SnapshotCoti
   // Solo es "llave en mano" si va todo; si no, el documento lo declara
   const esParcial =
     cotizacion.seccionesTotales != null && cotizacion.secciones.length < cotizacion.seccionesTotales;
+  const soloKit = cotizacion.alcance === 'solo-kit';
 
   return (
     <Document
@@ -270,11 +271,17 @@ export default function CotizacionPDF({ cotizacion }: { cotizacion: SnapshotCoti
 
         {/* Título */}
         <View style={s.tituloBanda}>
-          <Text style={s.tituloKicker}>COTIZACIÓN DE SERVICIOS DE INGENIERÍA Y CONSTRUCCIÓN</Text>
+          <Text style={s.tituloKicker}>
+            {soloKit ? 'COTIZACIÓN DE KIT DE AUTOCONSTRUCCIÓN' : 'COTIZACIÓN DE SERVICIOS DE INGENIERÍA Y CONSTRUCCIÓN'}
+          </Text>
           <Text style={s.titulo}>
             {cotizacion.titulo} · {KIT_LABEL[cotizacion.kit]}
           </Text>
-          {esParcial ? (
+          {soloKit ? (
+            <Text style={{ color: CREAM, fontSize: 8, marginTop: 4, opacity: 0.85 }}>
+              Solo el kit de autoconstrucción, sin servicios de construcción. Puedes sumar servicios cuando quieras.
+            </Text>
+          ) : esParcial ? (
             <Text style={{ color: CREAM, fontSize: 8, marginTop: 4, opacity: 0.85 }}>
               Alcance a medida del cliente: incluye {cotizacion.secciones.length} de{' '}
               {cotizacion.seccionesTotales} secciones del servicio llave en mano completo.

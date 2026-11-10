@@ -92,6 +92,8 @@ export interface SnapshotCotizacion {
   secciones: SeccionCotizacion[];
   /** Cuántas secciones tenía la plantilla al emitir (para marcar alcance parcial) */
   seccionesTotales?: number;
+  /** Solo el kit, kit + algunos servicios, o llave en mano completa */
+  alcance?: 'solo-kit' | 'parcial' | 'llave-en-mano';
   /**
    * Qué trae el kit de autoconstrucción, tal como lo muestra la ficha del
    * modelo al momento de emitir. En el PDF se detalla bajo la partida del

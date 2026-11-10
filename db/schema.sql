@@ -448,3 +448,14 @@ create index if not exists faqs_orden_idx on faqs (orden);
 -- en esas bases. Estos alter la ponen al día en cualquier caso.
 alter table faqs add column if not exists puntos jsonb not null default '[]'::jsonb;
 alter table faqs alter column respuesta drop not null;
+
+-- ------------------------------------------------------------
+--  MIGRACIÓN 013 — Anticipo de 60 % en las cotizaciones de casas
+--
+--  Las planillas decían "40% inicio de obra…"; el anticipo vigente
+--  es 60 %. Aplicada en producción el 2026-11-10 (12 plantillas).
+--  Idempotente: solo toca el texto viejo exacto.
+-- ------------------------------------------------------------
+update cotizacion_plantillas
+set condiciones_pago = '60% inicio de obra y restante por estado de pago'
+where condiciones_pago = '40% inicio de obra y restante por estado de pago';

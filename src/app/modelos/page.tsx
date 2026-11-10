@@ -36,50 +36,55 @@ export default async function ModelosPage() {
     <>
       <JsonLd data={[schemaListaModelos(modelos), schemaMigas([{ nombre: 'Inicio', ruta: '/' }, { nombre: 'Modelos', ruta: '/modelos' }])]} />
         <Section tone="paper" belowHeader sx={{ position: 'relative', overflow: 'hidden' }}>
-        {/* Croquis arquitectónico como boceto de fondo, detrás del titular */}
+        {/*
+          Acuarela de una casa MundoSIP de fondo, a la derecha del titular.
+          El papel de la ilustración se volvió transparente al exportarla
+          (images/croquis-acuarela.webp), así se funde con el fondo blanco
+          sin dejar un rectángulo crema; el degradado solo suaviza los bordes.
+        */}
         <Box
           aria-hidden
           sx={{
             position: 'absolute',
-            top: { md: `${layout.headerHeight.desktop}px` },
-            right: { md: '-4%', lg: '-1%' },
-            width: { md: '58%', lg: '52%' },
-            aspectRatio: '1136 / 825',
+            top: { md: `${layout.headerHeight.desktop - 8}px` },
+            right: { md: '-3%', lg: '0%' },
+            width: { md: '60%', lg: '54%' },
+            maxWidth: 900,
+            aspectRatio: '1500 / 835',
             display: { xs: 'none', md: 'block' },
-            opacity: 0.16,
+            opacity: 0.92,
             pointerEvents: 'none',
-            maskImage: 'linear-gradient(100deg, transparent 0%, black 38%, black 78%, transparent 100%)',
-            WebkitMaskImage: 'linear-gradient(100deg, transparent 0%, black 38%, black 78%, transparent 100%)',
+            maskImage: 'linear-gradient(90deg, transparent 0%, black 22%, black 100%), linear-gradient(180deg, black 70%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, black 22%, black 100%), linear-gradient(180deg, black 70%, transparent 100%)',
+            maskComposite: 'intersect',
+            WebkitMaskComposite: 'source-in',
           }}
         >
           <Image
-            src="/images/croquis.jpg"
+            src="/images/croquis-acuarela.webp"
             alt=""
             fill
             priority
-            sizes="55vw"
+            sizes="(max-width: 1200px) 60vw, 900px"
             style={{ objectFit: 'contain', objectPosition: 'top right' }}
           />
         </Box>
 
         <Container sx={{ position: 'relative' }}>
+          {/* Todo el texto a la izquierda: la derecha queda libre para la
+              acuarela, que no debe quedar debajo de ningún párrafo */}
           <Box
             sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', md: '7fr 5fr' },
-              gap: { xs: 3, md: 10 },
-              alignItems: 'start',
-              // Más aire que en otras páginas: deja respirar el croquis del fondo
+              maxWidth: { md: '44%' },
+              // Más aire que en otras páginas: deja respirar la ilustración
               mb: { xs: 6, md: 14 },
             }}
           >
-            <Box>
-              <Eyebrow>Kit de autoconstrucción</Eyebrow>
-              <Typography variant="h1" component="h1" sx={{ mt: 2, maxWidth: '14ch' }}>
-                Casas listas para armar.
-              </Typography>
-            </Box>
-            <Typography variant="subtitle1" sx={{ color: 'text.secondary', maxWidth: 460, alignSelf: 'end' }}>
+            <Eyebrow>Kit de autoconstrucción</Eyebrow>
+            <Typography variant="h1" component="h1" sx={{ mt: 2, maxWidth: '14ch' }}>
+              Casas listas para armar.
+            </Typography>
+            <Typography variant="subtitle1" sx={{ color: 'text.secondary', maxWidth: 460, mt: { xs: 3, md: 3.5 } }}>
               Diseños propios en panel SIP, vendidos como kit listo para armar: planos, paneles
               dimensionados, fijaciones y capacitación en terreno incluidos.
             </Typography>

@@ -28,12 +28,34 @@ export interface PanelProducto {
   orden: number;
 }
 
+/** Ficha técnica del panel, tal como estaba al emitir el pedido */
+export interface FichaPanel {
+  dimensiones: string | null;
+  espesorOsb: string | null;
+  espesorEps: string | null;
+  densidadEps: string | null;
+  aptoParaMadera: string | null;
+}
+
 /** Línea del carrito / del pedido emitido */
 export interface LineaPedido {
   slug: string;
   nombre: string;
   precioClp: number;
   cantidad: number;
+  /** Opcional: los pedidos emitidos antes de guardarla no la traen */
+  ficha?: FichaPanel;
+}
+
+/** De un producto del catálogo a la ficha que va al PDF */
+export function fichaDePanel(p: PanelProducto): FichaPanel {
+  return {
+    dimensiones: p.dimensiones,
+    espesorOsb: p.espesorOsb,
+    espesorEps: p.espesorEps,
+    densidadEps: p.densidadEps,
+    aptoParaMadera: p.aptoParaMadera,
+  };
 }
 
 /** Lo que se guarda en pedidos_paneles.snapshot */

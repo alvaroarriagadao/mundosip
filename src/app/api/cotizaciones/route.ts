@@ -10,6 +10,7 @@ import { KIT_LABEL, type SnapshotCotizacion } from '@/features/cotizador/cotizac
 import { getPlantilla } from '@/features/cotizador/cotizador.db';
 import { formatearFolio } from '@/features/cotizador/folio';
 import { contenidoKit } from '@/features/cotizador/kitIncluye';
+import { alcanceCotizacion, tituloCotizacion } from '@/features/cotizador/titulo';
 import CotizacionPDF from '@/features/cotizador/pdf/CotizacionPDF';
 
 /**
@@ -62,6 +63,9 @@ export async function POST(request: Request) {
 
     const secciones = seccionesElegidas(plantilla, new Set(seccionIds));
     const totales = calcularTotales(plantilla, secciones);
+    // "Llave en mano" solo si van todos los servicios; si no, el título lo dice
+    const alcance = alcanceCotizacion(secciones, plantilla.secciones.length);
+    const titulo = tituloCotizacion(plantilla.titulo, plantilla.kit, alcance);
 
     // El "costo x m²" es propio de CADA emisión: neto con descuento ÷ m².
     // Se filtra cualquier versión manual de la nota para no duplicarla.
@@ -76,7 +80,8 @@ export async function POST(request: Request) {
     const snapshotBase: Omit<SnapshotCotizacion, 'folio' | 'fechaISO'> = {
       modeloSlug: plantilla.modeloSlug,
       kit: plantilla.kit,
-      titulo: plantilla.titulo,
+      titulo,
+      alcance,
       descuentoNombre: plantilla.descuentoNombre,
       descuentoPct: plantilla.descuentoPct,
       ivaPct: plantilla.ivaPct,
@@ -115,7 +120,7 @@ export async function POST(request: Request) {
       insert into leads (nombre, email, telefono, mensaje, origen)
       values (
         ${nombre}, ${email}, ${telefono || null},
-        ${`Cotización ${folio} · ${plantilla.titulo} · ${KIT_LABEL[kit]} · Total ${totales.total.toLocaleString('es-CL')} CLP · Secciones: ${resumenSecciones}`},
+        ${`Cotización ${folio} · ${titulo} · ${KIT_LABEL[kit]} · Total ${totales.total.toLocaleString('es-CL')} CLP · Secciones: ${resumenSecciones}`},
         ${`web:cotizador · ${modeloSlug}/${kit}`}
       )
     `;

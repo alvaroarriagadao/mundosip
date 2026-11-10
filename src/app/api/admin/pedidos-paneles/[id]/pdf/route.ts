@@ -5,7 +5,8 @@ import { createElement, type ReactElement } from 'react';
 import { z } from 'zod';
 
 import { esAdmin } from '@/features/admin/auth';
-import type { SnapshotPedido } from '@/features/paneles/panel.types';
+import { fichaDePanel, type SnapshotPedido } from '@/features/paneles/panel.types';
+import { getPanelesAdmin } from '@/features/paneles/paneles.db';
 import { formatearFolioPedido } from '@/features/paneles/pedido.schema';
 import PedidoPanelesPDF from '@/features/paneles/pdf/PedidoPanelesPDF';
 
@@ -35,8 +36,18 @@ export async function GET(_request: Request, { params }: Contexto) {
     }
 
     const folio = formatearFolioPedido(fila.folio_num);
+    // Pedidos emitidos antes de guardar la ficha: se completa con la actual
+    let lineas = fila.snapshot.lineas;
+    if (lineas.some((l) => !l.ficha)) {
+      const catalogo = new Map((await getPanelesAdmin()).map((p) => [p.slug, p]));
+      lineas = lineas.map((l) => {
+        const panel = catalogo.get(l.slug);
+        return l.ficha || !panel ? l : { ...l, ficha: fichaDePanel(panel) };
+      });
+    }
     const pedido: SnapshotPedido = {
       ...fila.snapshot,
+      lineas,
       folio,
       fechaISO: new Date(fila.created_at).toISOString(),
     };

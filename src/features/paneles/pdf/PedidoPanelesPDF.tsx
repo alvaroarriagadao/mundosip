@@ -1,6 +1,6 @@
 import { Document, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 
-import type { SnapshotPedido } from '../panel.types';
+import type { FichaPanel, SnapshotPedido } from '../panel.types';
 
 /**
  * PDF de una cotización de paneles sueltos — renderizado en el servidor
@@ -70,6 +70,10 @@ const s = StyleSheet.create({
   filaCabecera: { borderBottomWidth: 1, borderBottomColor: TEAL_NIGHT },
   celdaCabecera: { fontFamily: 'Helvetica-Bold', fontSize: 7, color: MUTED, letterSpacing: 0.4 },
   colProducto: { flex: 1, paddingRight: 8 },
+  productoNombre: { fontFamily: 'Helvetica-Bold', color: INK },
+  ficha: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 2.5 },
+  fichaDato: { fontSize: 7.5, color: MUTED, marginRight: 9, marginTop: 1 },
+  fichaEtiqueta: { color: TAN, fontFamily: 'Helvetica-Bold' },
   colCantidad: { width: 70, textAlign: 'right' },
   colPrecio: { width: 90, textAlign: 'right' },
   colTotal: { width: 90, textAlign: 'right', fontFamily: 'Helvetica-Bold' },
@@ -119,6 +123,29 @@ const s = StyleSheet.create({
   },
   pieTexto: { fontSize: 7, color: MUTED },
 });
+
+/** Ficha técnica del panel bajo su nombre: los mismos datos del modal de la tienda */
+function FichaTecnica({ ficha }: { ficha: FichaPanel }) {
+  const eps = [ficha.espesorEps, ficha.densidadEps].filter(Boolean).join(', ');
+  const datos: Array<[string, string | null]> = [
+    ['Medidas', ficha.dimensiones],
+    ['OSB', ficha.espesorOsb],
+    ['Núcleo EPS', eps || null],
+    ['Madera', ficha.aptoParaMadera],
+  ];
+  return (
+    <View style={s.ficha}>
+      {datos
+        .filter(([, valor]) => valor)
+        .map(([etiqueta, valor]) => (
+          <Text key={etiqueta} style={s.fichaDato}>
+            <Text style={s.fichaEtiqueta}>{etiqueta} </Text>
+            {valor}
+          </Text>
+        ))}
+    </View>
+  );
+}
 
 export default function PedidoPanelesPDF({ pedido }: { pedido: SnapshotPedido }) {
   const fecha = fechaFmt.format(new Date(pedido.fechaISO));
@@ -174,8 +201,11 @@ export default function PedidoPanelesPDF({ pedido }: { pedido: SnapshotPedido })
           <Text style={[s.colTotal, s.celdaCabecera]}>TOTAL</Text>
         </View>
         {pedido.lineas.map((linea) => (
-          <View key={linea.slug} style={s.fila}>
-            <Text style={s.colProducto}>{linea.nombre}</Text>
+          <View key={linea.slug} style={[s.fila, { alignItems: 'flex-start' }]} wrap={false}>
+            <View style={s.colProducto}>
+              <Text style={s.productoNombre}>{linea.nombre}</Text>
+              {linea.ficha ? <FichaTecnica ficha={linea.ficha} /> : null}
+            </View>
             <Text style={s.colCantidad}>{linea.cantidad}</Text>
             <Text style={s.colPrecio}>{clp.format(linea.precioClp)}</Text>
             <Text style={s.colTotal}>{clp.format(linea.precioClp * linea.cantidad)}</Text>
