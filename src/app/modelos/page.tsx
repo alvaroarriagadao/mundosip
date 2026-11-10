@@ -35,7 +35,13 @@ export default async function ModelosPage() {
   return (
     <>
       <JsonLd data={[schemaListaModelos(modelos), schemaMigas([{ nombre: 'Inicio', ruta: '/' }, { nombre: 'Modelos', ruta: '/modelos' }])]} />
-        <Section tone="paper" belowHeader sx={{ position: 'relative', overflow: 'hidden' }}>
+        <Section
+          tone="paper"
+          belowHeader
+          // Menos aire arriba que otras páginas interiores: las cards de los
+          // modelos deben asomar sin tener que bajar
+          sx={{ position: 'relative', overflow: 'hidden', pt: { md: `${layout.headerHeight.desktop + 40}px` } }}
+        >
         {/*
           Acuarela de una casa MundoSIP de fondo, a la derecha del titular.
           El papel de la ilustración se volvió transparente al exportarla
@@ -46,10 +52,10 @@ export default async function ModelosPage() {
           aria-hidden
           sx={{
             position: 'absolute',
-            top: { md: `${layout.headerHeight.desktop - 8}px` },
-            right: { md: '-3%', lg: '0%' },
-            width: { md: '60%', lg: '54%' },
-            maxWidth: 900,
+            top: { md: `${layout.headerHeight.desktop - 24}px` },
+            right: { md: '-6%', lg: '-3%' },
+            width: { md: '70%', lg: '64%' },
+            maxWidth: 1180,
             aspectRatio: '1500 / 835',
             display: { xs: 'none', md: 'block' },
             opacity: 0.92,
@@ -65,7 +71,7 @@ export default async function ModelosPage() {
             alt=""
             fill
             priority
-            sizes="(max-width: 1200px) 60vw, 900px"
+            sizes="(max-width: 1200px) 70vw, 1180px"
             style={{ objectFit: 'contain', objectPosition: 'top right' }}
           />
         </Box>
@@ -76,8 +82,7 @@ export default async function ModelosPage() {
           <Box
             sx={{
               maxWidth: { md: '44%' },
-              // Más aire que en otras páginas: deja respirar la ilustración
-              mb: { xs: 6, md: 14 },
+              mb: { xs: 5, md: 7 },
             }}
           >
             <Eyebrow>Kit de autoconstrucción</Eyebrow>
