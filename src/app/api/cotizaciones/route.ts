@@ -10,7 +10,7 @@ import { KIT_LABEL, type SnapshotCotizacion } from '@/features/cotizador/cotizac
 import { getPlantilla } from '@/features/cotizador/cotizador.db';
 import { formatearFolio } from '@/features/cotizador/folio';
 import { contenidoKit } from '@/features/cotizador/kitIncluye';
-import { alcanceCotizacion, tituloCotizacion } from '@/features/cotizador/titulo';
+import { alcanceCotizacion, condicionesSegunAlcance, tituloCotizacion } from '@/features/cotizador/titulo';
 import CotizacionPDF from '@/features/cotizador/pdf/CotizacionPDF';
 
 /**
@@ -86,7 +86,8 @@ export async function POST(request: Request) {
       descuentoPct: plantilla.descuentoPct,
       ivaPct: plantilla.ivaPct,
       validezDias: plantilla.validezDias,
-      condicionesPago: plantilla.condicionesPago,
+      // 40 % llave en mano (o kit + servicios); 60 % si es solo el kit
+      condicionesPago: condicionesSegunAlcance(plantilla.condicionesPago, alcance),
       notas,
       cliente: { nombre, email, telefono: telefono || null },
       secciones,

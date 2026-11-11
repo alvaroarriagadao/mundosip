@@ -184,10 +184,7 @@ async function leerCotizacion(ruta) {
       return;
     }
     if (zona === 'condiciones') {
-      // El anticipo vigente es 60 % (desde 2026-11-10); las planillas
-      // antiguas dicen 40 % y una reimportación no debe devolverlo
-      const linea = a.replace(/^40\s*%\s*inicio de obra/i, '60% inicio de obra');
-      if (linea) plantilla.condicionesPago = plantilla.condicionesPago ? `${plantilla.condicionesPago}\n${linea}` : linea;
+      if (a) plantilla.condicionesPago = plantilla.condicionesPago ? `${plantilla.condicionesPago}\n${a}` : a;
       return;
     }
     if (zona === 'fin') return;

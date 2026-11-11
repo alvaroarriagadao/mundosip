@@ -450,12 +450,15 @@ alter table faqs add column if not exists puntos jsonb not null default '[]'::js
 alter table faqs alter column respuesta drop not null;
 
 -- ------------------------------------------------------------
---  MIGRACIÓN 013 — Anticipo de 60 % en las cotizaciones de casas
+--  MIGRACIÓN 013 — Anticipo según lo que se cotiza
 --
---  Las planillas decían "40% inicio de obra…"; el anticipo vigente
---  es 60 %. Aplicada en producción el 2026-11-10 (12 plantillas).
---  Idempotente: solo toca el texto viejo exacto.
+--  Las plantillas guardan las condiciones de la obra llave en mano:
+--  "40% inicio de obra y restante por estado de pago". Cuando el cliente
+--  cotiza SOLO el kit de autoconstrucción, el anticipo es 60 %: lo cambia
+--  el código al emitir (features/cotizador/titulo.ts), no la base.
+--  El 2026-11-10 se pasaron por error las 12 plantillas a 60 %; esto las
+--  deja en 40 % (aplicado en producción el 2026-11-11). Idempotente.
 -- ------------------------------------------------------------
 update cotizacion_plantillas
-set condiciones_pago = '60% inicio de obra y restante por estado de pago'
-where condiciones_pago = '40% inicio de obra y restante por estado de pago';
+set condiciones_pago = '40% inicio de obra y restante por estado de pago'
+where condiciones_pago = '60% inicio de obra y restante por estado de pago';

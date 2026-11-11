@@ -33,3 +33,19 @@ export function tituloCotizacion(tituloPlantilla: string, kit: KitCotizacion, al
   const kitTexto = `KIT DE AUTOCONSTRUCCIÓN ${sobre}`;
   return `${base} · ${alcance === 'solo-kit' ? kitTexto : `${kitTexto} + SERVICIOS`}`;
 }
+
+/** Anticipo cuando se cotiza SOLO el kit de autoconstrucción */
+export const ANTICIPO_SOLO_KIT_PCT = 60;
+
+/**
+ * Condiciones de pago según lo que se cotiza. Las plantillas traen las de
+ * la obra llave en mano ("40% inicio de obra y restante por estado de
+ * pago"), que valen también si se suman servicios de construcción. Solo el
+ * kit, sin obra, lleva un anticipo mayor: se cambia el porcentaje inicial.
+ */
+export function condicionesSegunAlcance(condiciones: string | null, alcance: AlcanceCotizacion): string | null {
+  if (alcance !== 'solo-kit' || !condiciones) return condiciones;
+  return /^\s*\d+(?:[.,]\d+)?\s*%/.test(condiciones)
+    ? condiciones.replace(/^\s*\d+(?:[.,]\d+)?\s*%/, `${ANTICIPO_SOLO_KIT_PCT}%`)
+    : condiciones;
+}
