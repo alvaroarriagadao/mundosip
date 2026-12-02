@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { esAdmin } from '@/features/admin/auth';
+import { invalidarContenidoPublico } from '@/lib/cache';
 
 interface Contexto {
   params: Promise<{ id: string }>;
@@ -46,6 +47,7 @@ export async function POST(request: Request, { params }: Contexto) {
       order by orden
     `) as Array<{ tipo: string; texto: string }>;
 
+    invalidarContenidoPublico();
     return NextResponse.json({
       ok: true,
       kitInicial: filas.filter((f) => f.tipo === 'inicial').map((f) => f.texto),

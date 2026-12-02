@@ -2,6 +2,8 @@ import { neon } from '@neondatabase/serverless';
 
 import type { KitCotizacion, PlantillaCotizacion } from './cotizacion.types';
 
+import { enCache } from '@/lib/cache';
+
 /**
  * Acceso a datos del cotizador — SOLO servidor (route handlers y
  * server components). Las plantillas viven en Neon y las mantiene el
@@ -107,7 +109,10 @@ async function cargarPlantillas(filas: FilaPlantilla[]): Promise<PlantillaCotiza
 }
 
 /** Ambos kits de un modelo (para el toggle del configurador). */
-export async function getPlantillasDeModelo(modeloSlug: string): Promise<PlantillaCotizacion[]> {
+/** Plantillas de un modelo (en caché: ver lib/cache.ts) */
+export const getPlantillasDeModelo = enCache(leerPlantillasDeModelo, 'plantillas-de-modelo');
+
+async function leerPlantillasDeModelo(modeloSlug: string): Promise<PlantillaCotizacion[]> {
   const sql = sqlCliente();
   const filas = (await sql`
     select id, modelo_slug, kit, titulo, descuento_nombre, descuento_pct::float8 as descuento_pct,

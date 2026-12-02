@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { proyectoSchema } from '@/features/admin/admin.schema';
 import { esAdmin } from '@/features/admin/auth';
 import { regionPorSlug } from '@/features/proyectos/regiones';
+import { invalidarContenidoPublico } from '@/lib/cache';
 
 /** "Casa Lago Ranco" → "casa-lago-ranco" */
 function slugificar(nombre: string): string {
@@ -69,6 +70,7 @@ export async function POST(request: Request) {
       returning id, slug
     `) as Array<{ id: string; slug: string }>;
 
+    invalidarContenidoPublico();
     return NextResponse.json({ ok: true, id: fila.id, slug: fila.slug });
   } catch (error) {
     console.error('[admin/proyectos] error creando proyecto', error);

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 
 import { panelSchema } from '@/features/admin/admin.schema';
 import { esAdmin } from '@/features/admin/auth';
+import { invalidarContenidoPublico } from '@/lib/cache';
 
 /** "Panel SIP 94 mm" → "panel-sip-94-mm" */
 function slugificar(nombre: string): string {
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
       returning id, slug, orden
     `) as Array<{ id: string; slug: string; orden: number }>;
 
+    invalidarContenidoPublico();
     return NextResponse.json({ ok: true, id: fila.id, slug: fila.slug, orden: fila.orden });
   } catch (error) {
     console.error('[admin/paneles] error creando producto', error);

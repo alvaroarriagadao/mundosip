@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { esAdmin } from '@/features/admin/auth';
+import { invalidarContenidoPublico } from '@/lib/cache';
 
 const duplicarSchema = z.object({
   plantillaId: z.uuid(),
@@ -86,6 +87,7 @@ export async function POST(request: Request) {
       join cotizacion_secciones ns on ns.plantilla_id = ${nueva.id} and ns.orden = vs.orden
     `;
 
+    invalidarContenidoPublico();
     return NextResponse.json({ ok: true, id: nueva.id });
   } catch (error) {
     console.error('[admin/plantillas] error duplicando', error);

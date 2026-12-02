@@ -2,6 +2,8 @@ import { neon } from '@neondatabase/serverless';
 
 import type { Modelo } from './modelo.types';
 
+import { enCache } from '@/lib/cache';
+
 /**
  * Acceso a datos de los modelos de casa — SOLO servidor.
  *
@@ -100,8 +102,10 @@ async function armar(filas: FilaModelo[]): Promise<Modelo[]> {
   });
 }
 
-/** Catálogo público: solo modelos publicados */
-export async function getModelosPublicados(): Promise<Modelo[]> {
+/** Catálogo público: solo modelos publicados (en caché: ver lib/cache.ts) */
+export const getModelosPublicados = enCache(leerModelosPublicados, 'modelos-publicados');
+
+async function leerModelosPublicados(): Promise<Modelo[]> {
   const sql = sqlCliente();
   const filas = (await sql.query(
     `select ${COLUMNAS} from modelos where publicado order by orden, precio_desde_clp`,
@@ -117,6 +121,13 @@ export async function getModeloPorSlug(
   slug: string,
   incluirBorradores = false,
 ): Promise<Modelo | undefined> {
+  // La vista previa de borradores (admin) siempre lee la base, sin caché
+  return incluirBorradores ? leerModeloPorSlug(slug, true) : modeloPublicadoEnCache(slug);
+}
+
+const modeloPublicadoEnCache = enCache((slug: string) => leerModeloPorSlug(slug, false), 'modelo-por-slug');
+
+async function leerModeloPorSlug(slug: string, incluirBorradores: boolean): Promise<Modelo | undefined> {
   const sql = sqlCliente();
   const filas = (await sql.query(
     `select ${COLUMNAS} from modelos where slug = $1 ${incluirBorradores ? '' : 'and publicado'}`,

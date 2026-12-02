@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 
 import { ordenFaqsSchema } from '@/features/admin/admin.schema';
 import { esAdmin } from '@/features/admin/auth';
+import { invalidarContenidoPublico } from '@/lib/cache';
 
 /**
  * Guarda el orden de las preguntas: la posición en la lista del panel pasa
@@ -34,6 +35,7 @@ export async function PUT(request: Request) {
       from jsonb_to_recordset(${JSON.stringify(filas)}::jsonb) as f(id uuid, orden int)
       where q.id = f.id
     `;
+    invalidarContenidoPublico();
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error('[admin/faqs] error guardando el orden', error);

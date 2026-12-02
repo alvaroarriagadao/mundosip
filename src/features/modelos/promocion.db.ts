@@ -2,6 +2,8 @@ import { neon } from '@neondatabase/serverless';
 
 import { SIN_PROMOCION, type Promocion } from './precio';
 
+import { enCache } from '@/lib/cache';
+
 /** Acceso a la promoción vigente — SOLO servidor. */
 
 function sqlCliente() {
@@ -41,6 +43,18 @@ async function asegurarTabla() {
  */
 export async function getPromocion(): Promise<Promocion> {
   try {
+    return await promocionEnCache();
+  } catch (error) {
+    // Si la base falla se muestra "sin promoción" en esta visita, pero el
+    // error NO queda en caché: la próxima visita vuelve a intentar
+    console.error('[promocion] error leyendo la promoción', error);
+    return SIN_PROMOCION;
+  }
+}
+
+/** Lectura real; en caché (ver lib/cache.ts). Lanza si la base falla. */
+const promocionEnCache = enCache(async (): Promise<Promocion> => {
+  try {
     const sql = sqlCliente();
     const [fila] = (await sql`
       select nombre, descuento_pct, activa from promocion where id = 1
@@ -49,12 +63,10 @@ export async function getPromocion(): Promise<Promocion> {
     return { nombre: fila.nombre, descuentoPct: Number(fila.descuento_pct), activa: fila.activa };
   } catch (error) {
     // 42P01 = la tabla no existe (aún no se aplicó la migración 010)
-    if ((error as { code?: string })?.code !== '42P01') {
-      console.error('[promocion] error leyendo la promoción', error);
-    }
-    return SIN_PROMOCION;
+    if ((error as { code?: string })?.code === '42P01') return SIN_PROMOCION;
+    throw error;
   }
-}
+}, 'promocion');
 
 export async function guardarPromocion(p: Promocion): Promise<void> {
   await asegurarTabla();

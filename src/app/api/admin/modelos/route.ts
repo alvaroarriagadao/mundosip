@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 
 import { modeloSchema } from '@/features/admin/admin.schema';
 import { esAdmin } from '@/features/admin/auth';
+import { invalidarContenidoPublico } from '@/lib/cache';
 
 /** "Casa Canelo 90" → "casa-canelo-90" */
 function slugificar(nombre: string): string {
@@ -89,6 +90,7 @@ export async function POST(request: Request) {
       kitsCopiados = copiados.length;
     }
 
+    invalidarContenidoPublico();
     return NextResponse.json({ ok: true, id: fila.id, slug: fila.slug, kitsCopiados });
   } catch (error) {
     console.error('[admin/modelos] error creando modelo', error);

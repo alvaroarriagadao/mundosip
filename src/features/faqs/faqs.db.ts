@@ -4,6 +4,8 @@ import { faqs as faqsIniciales } from '@/data/faqs';
 
 import type { Faq, PuntoFaq } from './faq.types';
 
+import { enCache } from '@/lib/cache';
+
 /**
  * Preguntas frecuentes en Neon — SOLO servidor. Se administran en
  * /admin/preguntas.
@@ -86,6 +88,18 @@ const ORDEN = 'order by orden, created_at';
 /** Preguntas visibles en /preguntas-frecuentes */
 export async function getFaqsPublicadas(): Promise<Faq[]> {
   try {
+    return await faqsPublicadasEnCache();
+  } catch (error) {
+    // Error de la base: esta visita muestra las del código, pero el error
+    // no queda en caché y la próxima vuelve a intentar
+    console.error('[faqs] error leyendo las preguntas', error);
+    return [...faqsIniciales].sort((a, b) => a.orden - b.orden);
+  }
+}
+
+/** Lectura real; en caché (ver lib/cache.ts). Lanza si la base falla. */
+const faqsPublicadasEnCache = enCache(async (): Promise<Faq[]> => {
+  try {
     const sql = sqlCliente();
     const filas = (await sql.query(
       `select id, pregunta, respuesta, puntos, orden, publicado from faqs where publicado ${ORDEN}`,
@@ -93,12 +107,10 @@ export async function getFaqsPublicadas(): Promise<Faq[]> {
     return filas.map(mapear);
   } catch (error) {
     // 42P01 = la tabla aún no existe: se muestran las del código
-    if ((error as { code?: string })?.code !== '42P01') {
-      console.error('[faqs] error leyendo las preguntas', error);
-    }
-    return [...faqsIniciales].sort((a, b) => a.orden - b.orden);
+    if ((error as { code?: string })?.code === '42P01') return [...faqsIniciales].sort((a, b) => a.orden - b.orden);
+    throw error;
   }
-}
+}, 'faqs-publicadas');
 
 /** Todas, visibles u ocultas (admin). Crea y llena la tabla si hace falta. */
 export async function getFaqsAdmin(): Promise<FaqAdmin[]> {

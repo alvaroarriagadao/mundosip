@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { proyectoSchema } from '@/features/admin/admin.schema';
 import { esAdmin } from '@/features/admin/auth';
 import { regionPorSlug } from '@/features/proyectos/regiones';
+import { invalidarContenidoPublico } from '@/lib/cache';
 
 interface Contexto {
   params: Promise<{ id: string }>;
@@ -63,6 +64,7 @@ export async function PUT(request: Request, { params }: Contexto) {
     if (filas.length === 0) {
       return NextResponse.json({ ok: false, error: 'El proyecto no existe.' }, { status: 404 });
     }
+    invalidarContenidoPublico();
     return NextResponse.json({ ok: true, slug: filas[0].slug });
   } catch (error) {
     console.error('[admin/proyectos] error actualizando proyecto', error);
@@ -84,6 +86,7 @@ export async function DELETE(_request: Request, { params }: Contexto) {
   try {
     const sql = neon(process.env.DATABASE_URL!);
     await sql`delete from proyectos where id = ${id}`;
+    invalidarContenidoPublico();
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error('[admin/proyectos] error eliminando proyecto', error);

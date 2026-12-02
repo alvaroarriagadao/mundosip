@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { seccionUpdateSchema } from '@/features/admin/admin.schema';
 import { esAdmin } from '@/features/admin/auth';
+import { invalidarContenidoPublico } from '@/lib/cache';
 
 interface Contexto {
   params: Promise<{ id: string }>;
@@ -43,6 +44,7 @@ export async function PUT(request: Request, { params }: Contexto) {
     if (filas.length === 0) {
       return NextResponse.json({ ok: false, error: 'La sección no existe.' }, { status: 404 });
     }
+    invalidarContenidoPublico();
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error('[admin/secciones] error actualizando sección', error);
@@ -64,6 +66,7 @@ export async function DELETE(_request: Request, { params }: Contexto) {
   try {
     const sql = neon(process.env.DATABASE_URL!);
     await sql`delete from cotizacion_secciones where id = ${id}`;
+    invalidarContenidoPublico();
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error('[admin/secciones] error eliminando sección', error);

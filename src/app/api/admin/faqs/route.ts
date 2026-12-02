@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { faqSchema } from '@/features/admin/admin.schema';
 import { esAdmin } from '@/features/admin/auth';
 import { asegurarTablaFaqs } from '@/features/faqs/faqs.db';
+import { invalidarContenidoPublico } from '@/lib/cache';
 
 /** Crea una pregunta frecuente; queda al final de la lista. */
 export async function POST(request: Request) {
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
       )
       returning id, orden
     `) as Array<{ id: string; orden: number }>;
+    invalidarContenidoPublico();
     return NextResponse.json({ ok: true, id: fila.id, orden: fila.orden });
   } catch (error) {
     console.error('[admin/faqs] error creando la pregunta', error);

@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 
 import { seccionCreateSchema } from '@/features/admin/admin.schema';
 import { esAdmin } from '@/features/admin/auth';
+import { invalidarContenidoPublico } from '@/lib/cache';
 
 /** Crea una sección vacía al final de la plantilla (código correlativo). */
 export async function POST(request: Request) {
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
       from cotizacion_secciones where plantilla_id = ${plantillaId}
       returning id, codigo
     `) as Array<{ id: string; codigo: string }>;
+    invalidarContenidoPublico();
     return NextResponse.json({ ok: true, id: fila.id, codigo: fila.codigo });
   } catch (error) {
     console.error('[admin/secciones] error creando sección', error);

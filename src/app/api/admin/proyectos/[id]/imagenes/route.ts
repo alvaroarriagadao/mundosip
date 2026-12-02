@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { proyectoImagenesSchema } from '@/features/admin/admin.schema';
 import { esAdmin } from '@/features/admin/auth';
+import { invalidarContenidoPublico } from '@/lib/cache';
 
 interface Contexto {
   params: Promise<{ id: string }>;
@@ -63,6 +64,7 @@ export async function PUT(request: Request, { params }: Contexto) {
       `;
     }
 
+    invalidarContenidoPublico();
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error('[admin/proyectos] error guardando fotos', error);

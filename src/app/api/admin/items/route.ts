@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 
 import { itemCreateSchema } from '@/features/admin/admin.schema';
 import { esAdmin } from '@/features/admin/auth';
+import { invalidarContenidoPublico } from '@/lib/cache';
 
 /** Agrega una partida al final de su sección. */
 export async function POST(request: Request) {
@@ -34,6 +35,7 @@ export async function POST(request: Request) {
       )
       returning id
     `) as Array<{ id: string }>;
+    invalidarContenidoPublico();
     return NextResponse.json({ ok: true, id: fila.id });
   } catch (error) {
     console.error('[admin/items] error creando partida', error);

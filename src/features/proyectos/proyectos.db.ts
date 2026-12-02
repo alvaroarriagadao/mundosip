@@ -2,6 +2,8 @@ import { neon } from '@neondatabase/serverless';
 
 import type { EstadoProyecto, Proyecto, RegionProyecto } from './proyecto.types';
 
+import { enCache } from '@/lib/cache';
+
 /**
  * Acceso a datos de los proyectos construidos — SOLO servidor.
  *
@@ -101,8 +103,10 @@ async function armar(filas: FilaProyecto[]): Promise<Proyecto[]> {
   });
 }
 
-/** Galería pública: solo proyectos publicados */
-export async function getProyectosPublicados(): Promise<Proyecto[]> {
+/** Galería pública: solo proyectos publicados (en caché: ver lib/cache.ts) */
+export const getProyectosPublicados = enCache(leerProyectosPublicados, 'proyectos-publicados');
+
+async function leerProyectosPublicados(): Promise<Proyecto[]> {
   const sql = sqlCliente();
   const filas = (await sql.query(
     `select ${COLUMNAS} from proyectos where publicado order by orden, nombre`,
@@ -118,6 +122,13 @@ export async function getProyectoPorSlug(
   slug: string,
   incluirBorradores = false,
 ): Promise<Proyecto | undefined> {
+  // La vista previa de borradores (admin) siempre lee la base, sin caché
+  return incluirBorradores ? leerProyectoPorSlug(slug, true) : proyectoPublicadoEnCache(slug);
+}
+
+const proyectoPublicadoEnCache = enCache((slug: string) => leerProyectoPorSlug(slug, false), 'proyecto-por-slug');
+
+async function leerProyectoPorSlug(slug: string, incluirBorradores: boolean): Promise<Proyecto | undefined> {
   const sql = sqlCliente();
   const filas = (await sql.query(
     `select ${COLUMNAS} from proyectos where slug = $1 ${incluirBorradores ? '' : 'and publicado'}`,
@@ -145,7 +156,9 @@ export async function getProyectoPorId(id: string): Promise<Proyecto | undefined
 }
 
 /** Regiones con al menos un proyecto publicado, para el filtro de la galería */
-export async function getRegionesConProyectos(): Promise<RegionProyecto[]> {
+export const getRegionesConProyectos = enCache(leerRegionesConProyectos, 'regiones-proyectos');
+
+async function leerRegionesConProyectos(): Promise<RegionProyecto[]> {
   const sql = sqlCliente();
   const filas = (await sql`
     select distinct region_slug, region_nombre from proyectos where publicado

@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { plantillaUpdateSchema } from '@/features/admin/admin.schema';
 import { esAdmin } from '@/features/admin/auth';
+import { invalidarContenidoPublico } from '@/lib/cache';
 
 interface Contexto {
   params: Promise<{ id: string }>;
@@ -51,6 +52,7 @@ export async function PUT(request: Request, { params }: Contexto) {
     if (filas.length === 0) {
       return NextResponse.json({ ok: false, error: 'La plantilla no existe.' }, { status: 404 });
     }
+    invalidarContenidoPublico();
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error('[admin/plantillas] error actualizando', error);

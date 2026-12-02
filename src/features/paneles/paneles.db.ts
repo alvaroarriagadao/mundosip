@@ -2,6 +2,8 @@ import { neon } from '@neondatabase/serverless';
 
 import type { PanelProducto } from './panel.types';
 
+import { enCache } from '@/lib/cache';
+
 /**
  * Acceso a datos de la tienda de paneles — SOLO servidor.
  * Los productos los administra el equipo en /admin/paneles.
@@ -50,8 +52,10 @@ function mapear(f: FilaPanel): PanelProducto {
 const COLUMNAS = `id, slug, nombre, precio_clp, dimensiones, espesor_osb, espesor_eps,
                   densidad_eps, apto_para_madera, imagen_url, descripcion, publicado, orden`;
 
-/** Catálogo visible en la tienda pública */
-export async function getPanelesPublicados(): Promise<PanelProducto[]> {
+/** Catálogo visible en la tienda pública (en caché: ver lib/cache.ts) */
+export const getPanelesPublicados = enCache(leerPanelesPublicados, 'paneles-publicados');
+
+async function leerPanelesPublicados(): Promise<PanelProducto[]> {
   const sql = sqlCliente();
   const filas = (await sql.query(
     `select ${COLUMNAS} from paneles where publicado order by orden, precio_clp`,

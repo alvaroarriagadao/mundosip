@@ -37,6 +37,10 @@ export async function GET(_request: Request, { params }: Contexto) {
       headers: {
         'Content-Type': fila.mime,
         'Cache-Control': 'public, max-age=31536000, immutable',
+        // La CDN de Vercel solo guarda respuestas de funciones con esta
+        // cabecera (max-age sola es para el navegador). Cada id es inmutable,
+        // así que una vez servida, la imagen no vuelve a tocar la base
+        'CDN-Cache-Control': 'public, max-age=31536000, immutable',
       },
     });
   } catch (error) {

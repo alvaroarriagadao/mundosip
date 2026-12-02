@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { promocionSchema } from '@/features/admin/admin.schema';
 import { esAdmin } from '@/features/admin/auth';
 import { aplicarPromocionACotizaciones, guardarPromocion } from '@/features/modelos/promocion.db';
+import { invalidarContenidoPublico } from '@/lib/cache';
 
 /** Guarda la promoción vigente y, si se pide, la copia a las cotizaciones. */
 export async function PUT(request: Request) {
@@ -28,6 +29,7 @@ export async function PUT(request: Request) {
   try {
     await guardarPromocion(promocion);
     const plantillas = aplicarACotizaciones ? await aplicarPromocionACotizaciones(promocion) : 0;
+    invalidarContenidoPublico();
     return NextResponse.json({ ok: true, plantillas });
   } catch (error) {
     console.error('[admin/promocion] error guardando', error);

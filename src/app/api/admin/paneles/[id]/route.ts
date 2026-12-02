@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { panelSchema } from '@/features/admin/admin.schema';
 import { esAdmin } from '@/features/admin/auth';
+import { invalidarContenidoPublico } from '@/lib/cache';
 
 interface Contexto {
   params: Promise<{ id: string }>;
@@ -55,6 +56,7 @@ export async function PUT(request: Request, { params }: Contexto) {
     if (filas.length === 0) {
       return NextResponse.json({ ok: false, error: 'El producto no existe.' }, { status: 404 });
     }
+    invalidarContenidoPublico();
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error('[admin/paneles] error actualizando producto', error);
@@ -75,6 +77,7 @@ export async function DELETE(_request: Request, { params }: Contexto) {
   try {
     const sql = neon(process.env.DATABASE_URL!);
     await sql`delete from paneles where id = ${id}`;
+    invalidarContenidoPublico();
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error('[admin/paneles] error eliminando producto', error);
